@@ -20,6 +20,7 @@
 (require 'dired-x)
 (require 'phi-search)
 (require 'hide-comnt)
+(require 'compile-commands)
 (require 'tp)
 (require 'treesit)
 (require 'subr-x)
@@ -821,6 +822,35 @@ This command does the inverse of `fill-paragraph'."
 
 (add-hook 'dired-mode-hook #'rc/tp-add-current-directory)
 
+(setq rc/odin-common '("-ignore-unknown-attributes" "-show-timings"))
+
+(setq rc/odin-build '("-linker:mold" "-keep-executable"))
+
+(setq rc/odin-strict
+  '("-vet-style" "-vet-atomic-access" "-vet-nil-deref" "-vet-semicolon"
+    "-vet-cast" "-vet-shadowing" "-vet-tabs" "-vet-unused" "-vet-unused-imports"
+    "-vet-unused-variables" "-vet-uninitialized" "-vet-when-shadowing" "-vet-using-param"
+    "-vet-using-stmt"))
+
+(setq compile-commands-config
+  `((odin-mode
+      (build
+        odin build "." ,@rc/odin-common ,@rc/odin-build ,@rc/odin-strict)
+      (build-debug
+        odin build "." "-debug" ,@rc/odin-common ,@rc/odin-build ,@rc/odin-strict)
+      (build-release
+        odin build "." "-o:speed" "-microarch:native" "-lifetime-markers"
+        ,@rc/odin-build ,@rc/odin-common)
+      (run
+        odin run "." ,@rc/odin-common ,@rc/odin-build ,@rc/odin-strict)
+      (run-debug
+        odin run "." "-debug" ,@rc/odin-common ,@rc/odin-build ,@rc/odin-strict)
+      (run-release
+        odin run "." "-o:speed" "-microarch:native" "-lifetime-markers"
+        ,@rc/odin-build ,@rc/odin-common)
+      (check  odin check "." ,@rc/odin-common ,@rc/odin-strict)
+      (test   odin test  "." ,@rc/odin-common ,@rc/odin-strict))))
+
 ;; === Non essential packages are configured with use-package instead ===
 
 (use-package vc-fossil
@@ -889,7 +919,7 @@ This command does the inverse of `fill-paragraph'."
        ;:documentLinkProvider            ;; Highlight links in document
        :colorProvider                    ;; Decorate color references
        ;:foldingRangeProvider            ;; Fold regions of buffer
-       ;:executeCommandProvider          ;; Execute custom commands
+       :executeCommandProvider           ;; Execute custom commands
        :inlayHintProvider                ;; Inlay hints
        ;:semanticTokensProvider          ;; Semantic tokens
        :typeHierarchyProvider            ;; Type hierarchies
