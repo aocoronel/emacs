@@ -1,5 +1,17 @@
 ;;; tp.el --- teleport around -*- lexical-binding: t; -*-
 
+;;; Commentary:
+
+;; Setup:
+;;
+;; (defun tp-add-current-directory ()
+;;   (when-let ((dir default-directory))
+;;     (tp-add dir)))
+;;
+;; (add-hook 'dired-mode-hook #'tp-add-current-directory)
+
+;;; Code:
+
 (defcustom tp-executable (executable-find "tp")
   "tp executable path"
   :type 'string)
