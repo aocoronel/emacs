@@ -320,7 +320,7 @@ PARENT should be a block_comment node."
   (string-trim (shell-command-to-string "odin root")))
 
 (defun odin-get-packages (path)
-  "Return packages under PATH relative to `odin-root`."
+  "Return packages under PATH relative to `odin-root'."
   (let ((package-dir (expand-file-name path odin-root)))
     (when (file-directory-p package-dir)
       (mapcar
@@ -329,7 +329,7 @@ PARENT should be a block_comment node."
                  (file-relative-name dir package-dir)))
        (seq-filter
         #'file-directory-p
-        (directory-files-recursively package-dir "^[^.].*" t))))))
+        (directory-files-recursively package-dir "^[^.].*" t t t))))))
 
 (defun odin-import-completion (path)
   "Insert an Odin import from PATH after the package declaration."
