@@ -52,9 +52,19 @@
   :type 'alist
   :group 'compile-commands)
 
-(defun compile-commands--specs ()
+(defun compile-commands--specs (mode)
   "Return command specs for the current buffer's major mode"
-  (alist-get major-mode compile-commands-config))
+  (alist-get mode compile-commands-config))
+
+(defun compile-commands--select-major-mode ()
+  "Prompt for and return a configured major mode."
+  (intern
+   (completing-read
+    "Major mode: "
+    (mapcar (lambda (entry)
+              (symbol-name (car entry)))
+            compile-commands-config)
+    nil t)))
 
 (defun compile-commands--find-root ()
   "Find root with .git or .fslck"
@@ -140,9 +150,9 @@
      (cdr recipe)
      " ")))
 
-(defun compile-commands--choose-and-expand ()
+(defun compile-commands--choose-and-expand (mode)
   "Prompt for a configured command and return its expanded string"
-  (let ((specs (compile-commands--specs)))
+  (let ((specs (compile-commands--specs mode)))
     (when specs
       (let ((candidates nil))
         (dolist (recipe specs)
@@ -173,28 +183,49 @@
                         choice))
           (compile-commands--build-command recipe))))))
 
-
 ;;;###autoload
 (defun compile-commands ()
   "Run a configured compile command via `compile'"
   (interactive)
-  (let ((cmd (compile-commands--choose-and-expand)))
+  (let ((cmd (compile-commands--choose-and-expand major-mode)))
     (if cmd
         (compile cmd)
       (call-interactively #'compile))))
 
+;;;###autoload
+(defun compile-commands-any ()
+  "Prompt for major mode and run a configured compile
+command via `compile'"
+  (interactive)
+    (let* ((mode (compile-commands--select-major-mode))
+          (cmd (compile-commands--choose-and-expand mode)))
+    (if cmd
+        (compile cmd)
+      (call-interactively #'compile))))
 
 ;;;###autoload
-(defun compile-commands-show ()
-  "Inserts the recipe into the `compile' minibuffer"
-    (interactive)
-    (let ((cmd (compile-commands--choose-and-expand)))
+(defun compile-commands-any-show ()
+  "Prompt for major mode and inserts the recipe into
+the `compile' minibuffer"
+  (interactive)
+    (let* ((mode (compile-commands--select-major-mode))
+          (cmd (compile-commands--choose-and-expand mode)))
       (if cmd
           (progn
             (setq-local compile-command cmd)
             (call-interactively #'compile))
         (call-interactively #'compile))))
 
+;;;###autoload
+(defun compile-commands-show ()
+  "Inserts the recipe into the `compile' minibuffer"
+    (interactive)
+    (let ((cmd (compile-commands--choose-and-expand major-mode)))
+      (if cmd
+          (progn
+            (setq-local compile-command cmd)
+            (call-interactively #'compile))
+        (call-interactively #'compile))))
 
 (provide 'compile-commands)
 ;;; compile-commands.el ends here
