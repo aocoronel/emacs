@@ -756,11 +756,8 @@ This command does the inverse of `fill-paragraph'."
 
 (rc/require
  'buffer-terminator
- 'calfw
- 'calfw-org
  'corfu 'cape
  'elfeed
- 'embark
  'expreg
  'ledger-mode
  'move-text
@@ -774,10 +771,6 @@ This command does the inverse of `fill-paragraph'."
  'vertico)
 
 (vertico-mode)
-(define-key vertico-map (kbd "C-.") #'embark-act)
-
-(global-set-key (kbd "C-.") #'embark-act)
-(global-set-key (kbd "C-^") #'embark-act)
 
 ;; Every 5 minutes kill inactives buffers
 ;; Buffers get inactive after 10 minutes
@@ -824,7 +817,9 @@ This command does the inverse of `fill-paragraph'."
 
 (setq rc/odin-common '("-ignore-unknown-attributes" "-show-timings"))
 
-(setq rc/odin-build '("-linker:mold" "-keep-executable"))
+(setq rc/odin-build '(
+
+                      "-keep-executable"))
 
 (setq rc/odin-strict
   '("-vet-style" "-vet-atomic-access" "-vet-nil-deref" "-vet-semicolon"
@@ -927,12 +922,6 @@ This command does the inverse of `fill-paragraph'."
        :diagnosticProvider               ;; On-demand \"pull\" diagnostics
        )))
 
-(use-package calfw :defer t
-  :commands (calfw-open-calendar-buffer))
-
-(use-package calfw-org :defer t
-  :commands (calfw-org-open-calendar))
-
 (use-package mu4e
   :commands (mu4e compose-mail)
   :config
@@ -987,7 +976,7 @@ This command does the inverse of `fill-paragraph'."
       (800 1000 1200 1400 1600 1800 2000)
       " ┄┄┄┄┄ " "┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄")
     org-agenda-current-time-string
-    "◀── now ─────────────────────────────────────────────────"))
+    "◀── now ───────"))
 
 (use-package elfeed
   :defer t
