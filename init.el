@@ -25,7 +25,7 @@
 (require 'treesit)
 (require 'subr-x)
 
-(dolist (lang '(odin yaml))
+(dolist (lang '(odin yaml rust zig))
   (add-to-list 'treesit-language-source-alist
                `(,lang
                  ,(format "https://github.com/tree-sitter-grammars/tree-sitter-%s" lang)
@@ -105,8 +105,8 @@
  window-resize-pixelwise nil
 
  window-divider-default-bottom-width 1
-       window-divider-default-places t
-       window-divider-default-right-width 1
+ window-divider-default-places t
+ window-divider-default-right-width 1
 
  redisplay-skip-fontification-on-input t
 
@@ -514,8 +514,6 @@ buffer is not visiting a file."
     (interactive "sURL: ")
     (start-process "xdg-open" nil "xdg-open" url))
 
-(defvar fossil-directory "~/fossil/")
-
 (defun rc/cmd (program &rest args)
   "Run PROGRAM asynchronously with ARGS in a compilation-style buffer."
   (let* ((name (format "cmd/%s" program))
@@ -568,41 +566,6 @@ buffer is not visiting a file."
 
       (display-buffer buffer)
       process)))
-
-(defun rc/fossil--repository-p (file)
-  "Return non-nil when FILE is a Fossil repository."
-    (and (file-regular-p file)
-       (string-suffix-p ".fossil" file t)))
-
-(defun rc/fossil-close ()
-  (interactive)
-  (rc/cmd "fossil" "close"))
-
-(defun rc/fossil-ui ()
-  (interactive)
-  (message "Running fossil ui")
-  (rc/cmd "fossil" "ui"))
-
-(defun rc/fossil-open ()
-  "Choose a Fossil repository from ~/fossil/ and open it here."
-  (interactive)
-  (let* ((repository-dir (expand-file-name fossil-directory))
-         (repository
-          (read-file-name
-           "Open Fossil repository: "
-           repository-dir
-           nil
-           t
-           nil
-           #'rc/fossil--repository-p))
-         (force
-          (and (not (directory-empty-p default-directory))
-               (y-or-n-p "Current directory is not empty. Do you want to force open? "))))
-    (message "%s"
-             (rc/cmd "fossil"
-                     "open"
-                     (when force "-f")
-                     (expand-file-name repository)))))
 
 (defun markdown-join-wrapped-lines (beg end)
   "This acts like join-line, but uses the initial bullet point as the starting point"
@@ -817,13 +780,11 @@ This command does the inverse of `fill-paragraph'."
 
 (setq rc/odin-common '("-ignore-unknown-attributes" "-show-timings"))
 
-(setq rc/odin-build '(
-
-                      "-keep-executable"))
+(setq rc/odin-build '("-keep-executable"))
 
 (setq rc/odin-strict
   '("-vet-style" "-vet-atomic-access" "-vet-nil-deref" "-vet-semicolon"
-    "-vet-cast" "-vet-shadowing" "-vet-tabs" "-vet-unused" "-vet-unused-imports"
+    "-vet-cast" "-vet-shadowing" "-vet-tabs"
     "-vet-unused-variables" "-vet-uninitialized" "-vet-when-shadowing" "-vet-using-param"
     "-vet-using-stmt"))
 
@@ -847,10 +808,6 @@ This command does the inverse of `fill-paragraph'."
       (test   odin test  "." ,@rc/odin-common ,@rc/odin-strict))))
 
 ;; === Non essential packages are configured with use-package instead ===
-
-(use-package vc-fossil
-  :defer t
-  :init (add-to-list 'vc-handled-backends 'Fossil t))
 
 (use-package markdown-ts-mode
   :ensure nil
@@ -1051,10 +1008,6 @@ This command does the inverse of `fill-paragraph'."
  '("M-J"                 . windmove-down)
  '("C-M-<right>"         . narrow-to-defun)
  '("C-M-<left>"          . widen)
- ;; Fossil
- '("C-x f o"             . rc/fossil-open)
- '("C-x f u"             . rc/fossil-ui)
- '("C-x f c"             . rc/fossil-close)
   ;; Undo
  '("C-/"                 . undo-fu-only-undo)
  '("C-S-/"               . undo-fu-only-redo)
